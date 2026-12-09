@@ -77,7 +77,7 @@ services:
   # says yes (nginx/default.conf). Unprivileged image: uid 101, listens on 8080.
   front:
     <<: *hardening
-    image: ghcr.io/nginx/nginx-unprivileged:1.31.10-alpine@sha256:86628f2c9eaa5e84e3b98d25e26563c4a4f9b0ead9cf5656da4731d86e0621de
+    image: ghcr.io/nginx/nginx-unprivileged:1.31.10-alpine@sha256:0b6e0a5899ea3f5f9cb08ffa346501ffce05bc2e7b88f45e1289386667eaaf97
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:8080"
