@@ -11,7 +11,7 @@
     "start": "node --enable-source-maps dist/index.js"
   },
   "dependencies": {
-    "@fastify/static": "^10.1.6",
+    "@fastify/static": "^11.0.0",
     "@opentelemetry/instrumentation": "^0.220.0",
     "@sentry/node-core": "10.76.2",
     "@syncwatch/shared": "workspace:*",
