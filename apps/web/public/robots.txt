@@ -1,0 +1,7 @@
+# The landing is public, everything behind it is for rooms and accounts.
+User-agent: *
+Allow: /$
+Allow: /welcome
+Disallow: /
+Allow: /og.jpg
+

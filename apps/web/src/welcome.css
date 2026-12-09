@@ -1,0 +1,34 @@
+/* Landing preview: a paused frame of a night scene, drawn in gradients (no stills
+   from real films), and the one moment on the page — three playheads meeting. */
+
+.welcome-scene {
+  background:
+    radial-gradient(ellipse 38% 30% at 72% 34%, rgb(253 230 138 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 72% 36%, rgb(99 102 241 / 0.35), transparent 75%),
+    linear-gradient(180deg, transparent 58%, rgb(10 10 11 / 0.9) 58.4%, #050506 100%),
+    linear-gradient(180deg, #0b1030 0%, #1e1b4b 38%, #3b2a5c 56%, #6b3f55 58%);
+}
+
+.welcome-progress { width: 36.5%; }
+.welcome-head { left: 36.5%; }
+/* Met, they sit as an avatar stack: three people at one point. */
+.welcome-head-0 { margin-left: -12px; }
+.welcome-head-2 { margin-left: 12px; z-index: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-progress { animation: welcome-grow 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+  .welcome-head-0 { animation: welcome-meet-0 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+  .welcome-head-1 { animation: welcome-meet-1 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+  .welcome-head-2 { animation: welcome-meet-2 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+  .welcome-toast { animation: fade 0.25s ease 1.6s both; }
+  .welcome-reaction { animation: reaction-rise 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) 2.1s both; --sway: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-reaction { display: none; }
+}
+
+@keyframes welcome-grow { from { width: 20%; } }
+@keyframes welcome-meet-0 { from { left: 20%; } }
+@keyframes welcome-meet-1 { from { left: 52%; } }
+@keyframes welcome-meet-2 { from { left: 28%; } }

@@ -1,0 +1,65 @@
+{
+  // One config for every package (`pnpm lint`). Every jsx-a11y rule is an error; a rule is off only with its reason here, or inline
+  // (`oxlint-disable-next-line <rule>` under a line that says why) where one element needs it.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["**/dist/**", "**/node_modules/**"],
+  "plugins": [
+    "react",
+    "jsx-a11y",
+    "typescript",
+    "oxc"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    // Boundaries: an app reaches another app only over its API. (The API side is held by `rootDir` in its tsconfig.)
+    "no-restricted-imports": ["error", { "patterns": [
+      { "regex": "(^|/)apps/[^/]+(/|$)", "message": "An app never imports another app's source: share a type through a package or the API contract (schema)." },
+      { "regex": "^(\\.\\./)+[^./][^/]*/src(/|$)", "message": "An app never imports another app's source: share a type through a package or the API contract (schema)." },
+      { "regex": "(^|/)packages/[^/]+/src(/|$)", "message": "Import a package by its name, not by its src path." }
+    ] }],
+    "react-hooks/rules-of-hooks": "error",
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-has-content": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/aria-activedescendant-has-tabindex": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/aria-proptypes": "error",
+    "jsx-a11y/aria-role": "error",
+    "jsx-a11y/aria-unsupported-elements": "error",
+    "jsx-a11y/autocomplete-valid": "error",
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/control-has-associated-label": "error",
+    "jsx-a11y/heading-has-content": "error",
+    "jsx-a11y/html-has-lang": "error",
+    "jsx-a11y/iframe-has-title": "error",
+    "jsx-a11y/img-redundant-alt": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
+    "jsx-a11y/label-has-associated-control": ["error", { "controlComponents": ["Input", "Textarea", "Select"], "depth": 3 }],
+    "jsx-a11y/lang": "error",
+    "jsx-a11y/media-has-caption": "error",
+    "jsx-a11y/mouse-events-have-key-events": "error",
+    "jsx-a11y/no-access-key": "error",
+    "jsx-a11y/no-aria-hidden-on-focusable": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "jsx-a11y/no-distracting-elements": "error",
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": "error",
+    "jsx-a11y/no-noninteractive-element-interactions": "error",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
+    "jsx-a11y/no-noninteractive-tabindex": "error",
+    "jsx-a11y/no-redundant-roles": "error",
+    "jsx-a11y/no-static-element-interactions": "error",
+    // The parts build ARIA widgets (radio, combobox, listbox, option) whose look a native tag cannot carry; axe checks them.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/role-has-required-aria-props": "error",
+    "jsx-a11y/role-supports-aria-props": "error",
+    "jsx-a11y/scope": "error",
+    "jsx-a11y/tabindex-no-positive": "error",
+    "jsx-a11y/anchor-ambiguous-text": "error",
+    // React Compiler lints: the compiler is not used here, and they are not the accessibility this gate is for.
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    "react/no-did-update-set-state": "off"
+  }
+}

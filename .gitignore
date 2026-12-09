@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+uploads/
+*.log
+*.tsbuildinfo
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
+e2e/test-results/
+e2e/shots/

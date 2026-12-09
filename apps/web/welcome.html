@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- The face the first frame waits for (main.tsx awaits document.fonts.ready); `crossorigin` or it is fetched twice. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />
+    <title>sync-Watch — watch together, in sync</title>
+    <meta name="description" content="Watch movies together, in sync — however far apart. One room, one playhead, chat, voice and reactions." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="sync-Watch" />
+    <meta property="og:title" content="sync-Watch — watch together, in sync" />
+    <meta property="og:description" content="One room, one playhead. Pause, seek or skip, and everyone in the room moves with you." />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"sync-Watch","description":"Watch movies together, in sync — however far apart. One room, one playhead, chat, voice and reactions.","applicationCategory":"Watch party","operatingSystem":"Web","url":"__SITE_URL__/","image":"__SITE_URL__/og.jpg"}</script>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/src/welcome-page.css" />
+  </head>
+  <body>
+    <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-6">
+      <header class="flex h-16 items-center justify-between">
+        <span class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-sm font-bold text-white">s</span>
+          <span class="text-lg font-semibold tracking-tight">sync-Watch</span>
+        </span>
+        <a href="/login" class="inline-flex h-9 items-center rounded-lg border border-border-strong px-3.5 text-[0.82rem] font-medium transition-colors hover:bg-elevated">Sign in</a>
+      </header>
+
+      <main class="flex-1">
+        <section class="grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-16">
+          <div class="max-w-md">
+            <h1 class="text-4xl font-semibold leading-[1.05] sm:text-5xl">Watch together, in sync.</h1>
+            <p class="mt-5 text-lg text-pretty text-muted">One room, one playhead. Pause, seek or skip, and everyone in the room moves with you.</p>
+            <a href="/login" class="mt-8 inline-flex h-12 items-center rounded-lg bg-accent px-6 text-[0.95rem] font-medium text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg">Sign in to open a room</a>
+          </div>
+
+          <div aria-hidden="true" class="grid select-none gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+            <div class="space-y-3">
+              <div class="relative overflow-hidden rounded-xl border border-border bg-black">
+                <div class="welcome-scene aspect-video"></div>
+                <div class="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2">
+                  <span class="welcome-toast inline-block rounded-full border border-white/15 bg-black/75 px-3.5 py-1.5 text-sm text-white backdrop-blur">Anna paused</span>
+                </div>
+                <span class="welcome-reaction absolute bottom-16 left-[68%] text-3xl">🍿</span>
+                <div class="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/85 to-transparent px-4 pb-3 pt-8 text-white">
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg>
+                  <div class="relative h-1 flex-1 rounded-full bg-white/20">
+                    <div class="welcome-progress absolute inset-y-0 left-0 rounded-full bg-accent"></div>
+                    <span class="welcome-head welcome-head-0 absolute top-1/2 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-[0.6rem] font-semibold text-white ring-2 ring-black">A</span>
+                    <span class="welcome-head welcome-head-1 absolute top-1/2 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600 text-[0.6rem] font-semibold text-white ring-2 ring-black">M</span>
+                    <span class="welcome-head welcome-head-2 absolute top-1/2 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber-600 text-[0.6rem] font-semibold text-white ring-2 ring-black">K</span>
+                  </div>
+                  <span class="shrink-0 text-xs tabular-nums text-white/70">41:07 / 1:52:30</span>
+                  <svg class="h-4 w-4 shrink-0 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 rounded-lg border border-border bg-panel px-3 py-2 text-sm text-subtle">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" x2="16" y1="12" y2="12" /></svg>
+                <span class="truncate">https://cdn.example.com/night-train/master.m3u8</span>
+              </div>
+            </div>
+
+            <div class="hidden flex-col gap-3 sm:flex">
+              <div class="rounded-xl border border-border bg-panel p-3">
+                <div class="label mb-2.5 flex items-center gap-2">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                  Watching · 3
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="flex items-center gap-1.5 rounded-full border border-border bg-elevated py-0.5 pl-0.5 pr-2.5 text-xs"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[0.6rem] font-semibold text-white">A</span>Anna</span>
+                  <span class="flex items-center gap-1.5 rounded-full border border-border bg-elevated py-0.5 pl-0.5 pr-2.5 text-xs"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[0.6rem] font-semibold text-white">M</span>Max</span>
+                  <span class="flex items-center gap-1.5 rounded-full border border-border bg-elevated py-0.5 pl-0.5 pr-2.5 text-xs"><span class="flex h-5 w-5 items-center justify-center rounded-full bg-amber-600 text-[0.6rem] font-semibold text-white">K</span>Kira</span>
+                </div>
+              </div>
+              <div class="flex flex-1 flex-col rounded-xl border border-border bg-panel">
+                <div class="flex-1 space-y-2.5 p-3">
+                  <div class="flex flex-col items-start gap-1"><span class="px-1 text-[0.68rem] font-medium text-subtle">Max</span><span class="rounded-2xl rounded-bl-md bg-elevated px-3 py-1.5 text-xs text-fg">wait, rewind 10s</span></div>
+                  <div class="flex flex-col items-start gap-1"><span class="px-1 text-[0.68rem] font-medium text-subtle">Kira</span><span class="rounded-2xl rounded-bl-md bg-elevated px-3 py-1.5 text-xs text-fg">got it 👀</span></div>
+                  <div class="flex flex-col items-end gap-1"><span class="rounded-2xl rounded-br-md bg-accent px-3 py-1.5 text-xs text-white">paused, grab snacks</span></div>
+                </div>
+                <div class="flex items-center gap-2 border-t border-border p-2.5">
+                  <span class="flex-1 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs text-subtle">Message</span>
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid gap-x-10 gap-y-8 border-t border-border py-12 sm:grid-cols-2">
+          <div class="flex gap-4">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-panel text-accent-soft"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg></span>
+            <div>
+              <h2 class="text-base font-semibold">Shared controls</h2>
+              <p class="mt-1 text-sm text-pretty text-muted">Play, pause and seek reach everyone in the room. A periodic check pulls a drifting player back.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-panel text-accent-soft"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></svg></span>
+            <div>
+              <h2 class="text-base font-semibold">Your own video</h2>
+              <p class="mt-1 text-sm text-pretty text-muted">Upload an MP4 or WebM, or paste a link to a file or an HLS stream.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-panel text-accent-soft"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></span>
+            <div>
+              <h2 class="text-base font-semibold">Room chat</h2>
+              <p class="mt-1 text-sm text-pretty text-muted">Messages, typing and reactions that float over the picture.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-panel text-accent-soft"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></span>
+            <div>
+              <h2 class="text-base font-semibold">Private rooms</h2>
+              <p class="mt-1 text-sm text-pretty text-muted">A room can be hidden from the list or locked with a password.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-border py-6 text-sm text-subtle">
+        <span>Fastify, Socket.IO, PostgreSQL</span>
+        <nav class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <!-- privacy: the server puts a Privacy link here when PRIVACY_URL is set -->
+          <a href="/third-party-licenses.txt" class="transition-colors hover:text-fg">Licences</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

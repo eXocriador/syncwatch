@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#15100c"/>
+      <stop offset="1" stop-color="#070504"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6e3a8"/>
+      <stop offset="0.45" stop-color="#d8b25a"/>
+      <stop offset="1" stop-color="#a9812f"/>
+    </linearGradient>
+    <linearGradient id="core" x1="32" y1="22" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="0.6" stop-color="#e0792e"/>
+      <stop offset="1" stop-color="#b22424"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="26" stroke="#d8b25a" stroke-opacity="0.4" stroke-width="1"/>
+  <path d="M32 6 C 26 18, 21 25, 25 37 C 27 45, 32 47, 32 57 C 32 47, 37 45, 39 37 C 43 25, 38 18, 32 6 Z" fill="url(#flame)" stroke="#f1d27e" stroke-opacity="0.5" stroke-width="0.75"/>
+  <path d="M32 24 C 29 30, 27 34, 29 40 C 30 44, 32 45, 32 50 C 32 45, 34 44, 35 40 C 37 34, 35 30, 32 24 Z" fill="url(#core)"/>
+</svg>

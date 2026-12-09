@@ -1,0 +1,27 @@
+# apps/* assemble packages/*; process.env is read only in apps/api/src/env.ts (tests: apps/api/src/testing/db.ts).
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+# Copies, not hard links: a store shared between users (or a mounted cache) then installs without chmod errors.
+packageImportMethod: copy
+
+# esbuild installs its binary in postinstall; pnpm runs it only when allowed.
+allowBuilds:
+  esbuild: true
+
+# Supply chain: a version is installed only after it has been public for 7 days.
+minimumReleaseAge: 10080
+# A transitive dependency never comes from a git URL or a tarball, only from the registry.
+blockExoticSubdeps: true
+# A package whose new version drops the provenance or trusted publishing its earlier versions had is refused.
+trustPolicy: no-downgrade
+
+# engine.io-client 6.6.8 (the latest) pins ws ~8.21.0, which carries GHSA-37g9-w4hg-h9qr (fixed in 8.23.0). Only the
+# api tests' socket.io-client runs it under Node (the browser uses its own WebSocket); drop this once engine.io-client
+# allows 8.23.
+overrides:
+  'engine.io-client>ws': ^8.23.0
+  # glob 14.0.6 (under @fastify/static) pins minimatch 11.0.8 (GHSA in the shared matcher cache, fixed in 11.0.10);
+  # drop this once glob requires 11.0.10.
+  'glob>minimatch': ^11.0.10

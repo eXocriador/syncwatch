@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+/* syncwatch — a cinema room: neutral surfaces that step back from the picture, one indigo accent.
+   Our own sheet, no kit token import: roles carry our values, light and dark both designed. Plain values,
+   not light-dark(): Tailwind's CSS pipeline rewrites light-dark() into variables fixed on :root by the media query, which neither a chosen
+   theme (data-theme on <html>) nor a dark island (.scheme-dark, the player frame) could then change. */
+:root {
+  color-scheme: light;
+  --surface-page: #f6f6f8;
+  --surface-sunken: #ececf0;
+  --surface-raised: #ffffff;
+  --surface-lift: #f0f0f3;
+  --surface-chip: #e4e4e9;
+  --surface-scrim: rgb(17 17 20 / 0.4);
+  --line: #e2e2e7;
+  --line-strong: #cdcdd4;
+  --line-control: #8a8a94;
+  --text-primary: #111114;
+  --text-secondary: #4f4f58;
+  --text-tertiary: #696973;
+  --text-muted: #a1a1aa;
+  --accent: #4f46e5;
+  --accent-bright: #4338ca;
+  --accent-press: #4338ca;
+  --ok: #116631;
+  --caution: #7f4d06;
+  --critical: #aa1919;
+  --on-accent: #ffffff;
+  --focus: var(--accent);
+  --on-critical: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-page: #0a0a0b;
+    --surface-sunken: #050506;
+    --surface-raised: #141416;
+    --surface-lift: #1c1c20;
+    --surface-chip: #26262b;
+    --surface-scrim: rgb(0 0 0 / 0.7);
+    --line: #232328;
+    --line-strong: #34343b;
+    --line-control: #6b6b75;
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-tertiary: #85858f;
+    --text-muted: #4a4a52;
+    --accent: #5b5eee;
+    --accent-bright: #a5b4fc;
+    --accent-press: #5457e8;
+    --ok: #22c55e;
+    --caution: #f59e0b;
+    --critical: #f47c7c;
+  }
+}
+
+:root[data-theme="dark"],
+.scheme-dark {
+  color-scheme: dark;
+  --surface-page: #0a0a0b;
+  --surface-sunken: #050506;
+  --surface-raised: #141416;
+  --surface-lift: #1c1c20;
+  --surface-chip: #26262b;
+  --surface-scrim: rgb(0 0 0 / 0.7);
+  --line: #232328;
+  --line-strong: #34343b;
+  --line-control: #6b6b75;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #85858f;
+  --text-muted: #4a4a52;
+  --accent: #5b5eee;
+  --accent-bright: #a5b4fc;
+  --accent-press: #5457e8;
+  --ok: #22c55e;
+  --caution: #f59e0b;
+  --critical: #f47c7c;
+}
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-chip: var(--surface-chip);
+  --color-scrim: var(--surface-scrim);
+  --color-bg: var(--surface-page);
+  --color-panel: var(--surface-raised);
+  --color-elevated: var(--surface-lift);
+  --color-border: var(--line);
+  --color-border-strong: var(--line-strong);
+  --color-border-control: var(--line-control);
+  --color-fg: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-subtle: var(--text-tertiary);
+  --color-accent-hover: var(--accent-press);
+  --color-accent-soft: var(--accent-bright);
+  --color-live: var(--ok);
+  --color-danger: var(--critical);
+}
+
+@theme {
+  --shadow-float: 0 4px 12px light-dark(rgb(60 45 20 / 0.08), rgb(0 0 0 / 0.32)),
+    0 16px 40px light-dark(rgb(60 45 20 / 0.1), rgb(0 0 0 / 0.4));
+  --animate-skeleton: fade 150ms 350ms backwards, breathe 1.6s ease-in-out infinite;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --font-sans: "Geist Variable", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  border-color: var(--line);
+  min-width: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sink {
+  to { opacity: 0; transform: scale(0.97); }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes reaction-rise {
+  0% { opacity: 0; transform: translate(0, 12px) scale(0.6); }
+  12% { opacity: 1; transform: translate(0, 0) scale(1.08); }
+  20% { transform: translate(calc(var(--sway) * 0.2), -14px) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sway), -150px) scale(0.92); }
+}
+@keyframes breathe {
+  50% { background-color: var(--surface-lift); }
+}
+@keyframes progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@keyframes lane-in {
+  0% { opacity: 0; transform: translateY(6px) scale(0.85); }
+  60% { opacity: 1; transform: translateY(0) scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes lane-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+.reaction { animation: reaction-rise 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+/* Pops in; lifts away while the item is marked leaving, before it unmounts. */
+.lane-chip { animation: lane-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.lane-chip-out { animation: lane-out 160ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+@utility animate-rise { animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-fade { animation: fade 0.2s ease both; }
+/* Exits: shorter than the entrance, ease in; Radix keeps the part mounted until they end (`data-[state=closed]`). */
+@utility animate-sink { animation: sink 120ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+@utility animate-fade-out { animation: fade-out 120ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction { animation: fade 0.3s ease both; }
+  .lane-chip, .lane-chip-out { animation: none; }
+  .animate-rise, .animate-fade, .animate-sink, .animate-fade-out { animation: none; }
+}
+
+@utility label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+}
+
+@layer base {
+  input, textarea, select, button { font-family: inherit; }
+  input::placeholder, textarea::placeholder { color: var(--text-tertiary); }
+  ::selection { background: color-mix(in oklab, var(--accent) 35%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
+/* Vidstack: fill the frame, our accent. */
+:where(media-player) {
+  --media-brand: var(--accent);
+  --media-focus-ring-color: var(--accent);
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+/* The top progress line during a screen switch longer than ~150 ms. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  overflow: hidden;
+  z-index: 60;
+  pointer-events: none;
+}
+.nav-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--accent);
+  animation: progress 0.9s ease-in-out infinite;
+}
+

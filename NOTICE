@@ -1,0 +1,16 @@
+syncwatch
+Copyright (c) 2026 eXocriador. Licensed under the MIT License (LICENSE).
+
+Bundled third-party material:
+
+- Geist variable font (apps/web, via @fontsource-variable/geist): SIL Open Font License 1.1,
+  apps/web/public/fonts/OFL-geist.txt.
+- The image ships the licence texts of every package the web app includes as
+  /third-party-licenses.txt (generated at build time by scripts/notices.mjs).
+- apps/web/public/sample/sample.webm is self-made (MIT, with this repository): a 30 s FFmpeg test pattern
+  and tone, generated with
+    ffmpeg -f lavfi -i "testsrc=size=640x360:rate=24:duration=30" \
+           -f lavfi -i "sine=frequency=440:beep_factor=4:duration=30" \
+           -c:v libvpx-vp9 -b:v 250k -deadline good -cpu-used 4 -row-mt 1 \
+           -c:a libopus -b:a 48k -shortest sample.webm
+- turn/ builds on the coturn/coturn image (BSD-3-Clause).

@@ -1,0 +1,69 @@
+version: 2
+updates:
+  # The pnpm workspace (apps/*, packages/*).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    # Node 24 is the runtime (engines, Dockerfile): its types follow it, not the newest Node.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  # The e2e runner. @playwright/test must match the image tag in e2e/run.sh: its updates come apart, and the run
+  # fails until the tag follows.
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+    groups:
+      playwright:
+        patterns: ["playwright*", "@playwright/*"]
+      e2e:
+        patterns: ["*"]
+        exclude-patterns: ["playwright*", "@playwright/*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  # Dockerfile (node, dbmate). Node stays on its LTS line: a new major is a deliberate move.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+  # docker-compose.yml (postgres, nginx). The CI service image follows by hand. A Postgres major needs a dump and restore
+  # of existing data, so it is never a routine bump.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      compose:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+  # turn/Dockerfile (coturn).
+  - package-ecosystem: docker
+    directory: /turn
+    schedule:
+      interval: weekly
+    groups:
+      turn:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

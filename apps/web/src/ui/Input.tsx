@@ -1,0 +1,34 @@
+import { forwardRef, type InputHTMLAttributes } from 'react';
+import { cn } from './util';
+
+export type ControlSize = 'sm' | 'md';
+
+/** The field face shared by Input and Select. */
+export function inputClass(size: ControlSize = 'md') {
+  return cn(
+    'w-full rounded-lg px-3.5 text-sm text-fg',
+    'bg-bg border border-border-strong',
+    'transition-colors duration-150 placeholder:text-subtle',
+    'hover:border-subtle/50',
+    'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25',
+    size === 'sm' ? 'h-9' : 'h-10',
+  );
+}
+
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(inputClass(), className)} {...props} />,
+);
+Input.displayName = 'Input';
+
+export function Field({
+  label,
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="block pl-0.5 text-xs font-medium text-muted">{label}</span>
+      <Input className={className} {...props} />
+    </label>
+  );
+}

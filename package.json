@@ -1,0 +1,20 @@
+{
+  "name": "syncwatch",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "oxlint --deny-warnings apps packages",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "dev:api": "pnpm --filter @syncwatch/api dev",
+    "dev:web": "pnpm --filter @syncwatch/web dev"
+  },
+  "devDependencies": {
+    "oxlint": "1.94.0"
+  }
+}

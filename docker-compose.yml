@@ -1,0 +1,113 @@
+# Quick start: cp .env.example .env, fill POSTGRES_PASSWORD, SESSION_SECRET and ADMIN_TOKEN, then
+# `docker compose up --build`. Open http://localhost:3000 and sign in with ADMIN_TOKEN.
+# Voice through your own TURN relay: fill the TURN_* lines of .env and add `--profile voice`.
+# Behind a reverse proxy with TLS: set SITE_URL, SECURE_COOKIE=true and TRUST_PROXY=2 (that proxy + the front).
+
+name: syncwatch
+
+networks:
+  # app ↔ postgres only.
+  db:
+    internal: true
+  # front ↔ app, and the published port of front.
+  web: {}
+
+volumes:
+  pgdata: {}
+  uploads: {}
+
+x-hardening: &hardening
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: syncwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: syncwatch
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [db]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "syncwatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Applies apps/api/db/migrations, then exits; app starts after it.
+  migrate:
+    build: .
+    image: syncwatch
+    command: ["dbmate", "--no-dump-schema", "--wait", "-d", "db/migrations", "up"]
+    environment:
+      DATABASE_URL: postgresql://syncwatch:${POSTGRES_PASSWORD}@postgres:5432/syncwatch?sslmode=disable
+    networks: [db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *hardening
+    build: .
+    image: syncwatch
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://syncwatch:${POSTGRES_PASSWORD}@postgres:5432/syncwatch?sslmode=disable
+      # The front below sets X-Forwarded-For; one more hop for each proxy you put in front of it.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      # A folder of films on the host (LIBRARY_DIR in .env, format in README) is mounted here. Without it /dev/null
+      # stands in for the mount and the library is off.
+      LIBRARY_ROOT: ${LIBRARY_DIR:+/library}
+    volumes:
+      - uploads:/app/uploads
+      - ${LIBRARY_DIR:-/dev/null}:/library:ro
+    networks: [db, web]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # nginx in front: proxies the app and serves uploads and the library with Range, each file only after the app
+  # says yes (nginx/default.conf). Unprivileged image: uid 101, listens on 8080.
+  front:
+    <<: *hardening
+    image: ghcr.io/nginx/nginx-unprivileged:1.31.10-alpine@sha256:86628f2c9eaa5e84e3b98d25e26563c4a4f9b0ead9cf5656da4731d86e0621de
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - uploads:/usr/share/nginx/media/uploads:ro
+      - ${LIBRARY_DIR:-/dev/null}:/usr/share/nginx/media/library:ro
+    networks: [web]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/_front/live >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # coturn for room voice behind strict NATs (turn/). Host network: a published range of 200 UDP ports would start
+  # one proxy per port. It binds and announces TURN_PUBLIC_IP only and relays to public addresses only.
+  turn:
+    <<: *hardening
+    profiles: [voice]
+    build: ./turn
+    image: syncwatch-turn
+    restart: unless-stopped
+    network_mode: host
+    user: "65534:65534"
+    # Not env_file: coturn needs none of the app's secrets. turn/entrypoint.sh refuses a missing or weak value.
+    environment:
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_REALM: ${DOMAIN:-}
+      TURN_PUBLIC_IP: ${TURN_PUBLIC_IP:-}

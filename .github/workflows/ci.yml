@@ -1,0 +1,96 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only token; no job needs a secret.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: lint, typecheck, test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --prefix e2e --ignore-scripts --no-audit --no-fund
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: npm run --prefix e2e typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: corepack enable
+      # What ships in the image: any known advisory fails.
+      - run: pnpm audit --prod
+      # The whole workspace, dev tools included: high and critical fail.
+      - run: pnpm audit --audit-level high
+      # The e2e runner (dev only, its own lockfile).
+      - run: npm audit --prefix e2e --audit-level high
+
+  images:
+    name: images and e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t syncwatch .
+      - run: docker build -t syncwatch-turn turn
+      # Token sign-in, a room with the sample clip, a guest in sync, sockets: against the built image and a throwaway
+      # database (e2e/run.sh).
+      - name: e2e
+        run: |
+          docker network create e2e-db
+          docker run -d --name e2e-pg --network e2e-db -e POSTGRES_PASSWORD=test -e POSTGRES_DB=syncwatch_e2e \
+            postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+          # Over TCP: the image's first-start server listens on its socket only, then restarts.
+          for _ in $(seq 30); do docker exec e2e-pg pg_isready -h 127.0.0.1 -U postgres -d syncwatch_e2e && break; sleep 1; done
+          echo 'DATABASE_URL=postgresql://postgres:test@e2e-pg:5432/syncwatch_e2e?sslmode=disable' > "$RUNNER_TEMP/e2e.env"
+          mkdir -p "$RUNNER_TEMP/e2e-results" && chmod 777 "$RUNNER_TEMP/e2e-results"
+          RESULTS_DIR="$RUNNER_TEMP/e2e-results" DB_NETWORK=e2e-db e2e/run.sh syncwatch "$RUNNER_TEMP/e2e.env"
+      - name: e2e results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: ${{ runner.temp }}/e2e-results
+          retention-days: 7
