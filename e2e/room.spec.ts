@@ -28,9 +28,19 @@ async function shot(page: Page, name: string) {
 const source = (page: Page) => page.evaluate(() => document.querySelector('video')?.currentSrc ?? '');
 const position = (page: Page) => page.evaluate(() => document.querySelector('video')?.currentTime ?? -1);
 const paused = (page: Page) => page.evaluate(() => document.querySelector('video')?.paused ?? true);
+// HAVE_FUTURE_DATA: the player holds data past its playhead, so it is not waiting on the network.
+const ready = (page: Page) => page.evaluate(() => (document.querySelector('video')?.readyState ?? 0) >= 3);
 
-/** The two players agree on playing and on the position (≤ 1.5 s) within 3 s. */
+/**
+ * The two players agree on playing and on the position (≤ 1.5 s) within 3 s of both having the clip loaded. Loading
+ * the clip on a cold, slow runner is not what is measured, so it is awaited first as an observable state.
+ */
 async function inSync(a: Page, b: Page, playing: boolean) {
+  for (const page of [a, b]) {
+    await expect
+      .poll(async () => (await paused(page)) === !playing && (await ready(page)), { timeout: 30_000 })
+      .toBe(true);
+  }
   await expect
     .poll(
       async () => {
@@ -98,7 +108,8 @@ test('account and guest share one room', async ({ browser }) => {
   // The player's play/pause toggle (its name follows the state).
   const toggle = owner.getByRole('region', { name: /^Video Player/ }).getByRole('button', { name: /^(Play|Pause)$/ });
   await toggle.click();
-  await owner.waitForTimeout(2500);
+  // Wait until the owner's playhead has really moved, so the guest has something to follow.
+  await expect.poll(() => position(owner), { timeout: 30_000 }).toBeGreaterThan(1);
   await inSync(owner, guest, true);
   // The player hides its controls while playing; a pointer over it brings them back.
   const stage = owner.getByRole('region', { name: /^Video Player/ });
