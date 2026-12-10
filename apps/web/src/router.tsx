@@ -147,17 +147,13 @@ export function useNav(): Nav {
 
 export function Router({ initial, children }: { initial: Screen; children: (screen: Screen) => React.ReactNode }) {
   const [screen, setScreen] = useState(initial);
-  const [busy, setBusy] = useState(false);
   const seq = useRef(0);
 
   const show = useCallback(async (to: string, mode: 'push' | 'replace' | 'none', fresh = false) => {
     const id = ++seq.current;
     const wasCached = !fresh && cache.has(to);
-    const timer = setTimeout(() => id === seq.current && setBusy(true), 150);
     const next = await resolve(to, fresh);
-    clearTimeout(timer);
     if (id !== seq.current) return;
-    setBusy(false);
     if (mode !== 'none') history[mode === 'push' ? 'pushState' : 'replaceState'](null, '', next.url);
     else if (next.url !== location.pathname + location.search) history.replaceState(null, '', next.url);
     setScreen(next);
@@ -184,7 +180,6 @@ export function Router({ initial, children }: { initial: Screen; children: (scre
 
   return (
     <NavContext.Provider value={nav}>
-      {busy && <div className="nav-progress" role="progressbar" aria-label="Loading" />}
       {children(screen)}
     </NavContext.Provider>
   );

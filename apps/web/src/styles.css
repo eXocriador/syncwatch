@@ -168,10 +168,6 @@ h4 {
 @keyframes breathe {
   50% { background-color: var(--surface-lift); }
 }
-@keyframes progress {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(250%); }
-}
 @keyframes lane-in {
   0% { opacity: 0; transform: translateY(6px) scale(0.85); }
   60% { opacity: 1; transform: translateY(0) scale(1.06); }
@@ -219,23 +215,5 @@ h4 {
   height: 100%;
   border-radius: var(--radius-xl);
   overflow: hidden;
-}
-
-/* The top progress line during a screen switch longer than ~150 ms. */
-.nav-progress {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 2px;
-  overflow: hidden;
-  z-index: 60;
-  pointer-events: none;
-}
-.nav-progress::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: var(--accent);
-  animation: progress 0.9s ease-in-out infinite;
 }
 
