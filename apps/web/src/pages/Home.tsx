@@ -9,31 +9,42 @@ import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/checkbox';
 import { Input } from '../ui/Input';
 import { Tooltip } from '../ui/tooltip';
+import { formatDate } from '../ui/format';
 
 export function Dashboard({ screen }: { screen: Extract<Screen, { name: 'dashboard' }> }) {
   const { t } = useI18n();
   const joined = new Set(screen.data.joined);
-  const rooms = screen.data.open;
+  const mine = screen.data.mine;
+  const own = new Set(mine.map((room) => room.id));
+  const rooms = screen.data.open.filter((room) => !own.has(room.id));
   return (
     <div className="space-y-8">
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold tracking-tight">{t.home.title}</h1>
         <p className="text-muted">{t.home.lead}</p>
+        {mine.length === 0 && <p className="text-sm text-subtle">{t.home.steps}</p>}
       </header>
       <CreateRoomForm />
-      <section className="space-y-4">
-        <h2 className="label">{t.home.open}</h2>
-        {rooms.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border-strong p-12 text-center text-muted text-pretty">{t.home.empty}</div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {rooms.map((room) => (
-              <RoomCard key={room.id} room={room} joined={joined.has(room.id)} />
-            ))}
-          </div>
-        )}
-      </section>
+      {mine.length > 0 && <RoomList title={t.home.mine} rooms={mine} />}
+      {rooms.length > 0 ? (
+        <RoomList title={t.home.open} rooms={rooms} joined={joined} />
+      ) : (
+        <p className="text-sm text-muted text-pretty">{t.home.empty}</p>
+      )}
     </div>
+  );
+}
+
+function RoomList({ title, rooms, joined }: { title: string; rooms: RoomSummary[]; joined?: Set<string> }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="label">{title}</h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {rooms.map((room) => (
+          <RoomCard key={room.id} room={room} joined={joined?.has(room.id) ?? false} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -63,28 +74,23 @@ function CreateRoomForm() {
   return (
     <form onSubmit={submit}>
       <div className="space-y-4 rounded-xl border border-border bg-panel p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Input name="name" placeholder={t.create.name} aria-label={t.create.name} maxLength={60} className="sm:max-w-xs" />
-          <div className="flex rounded-lg border border-border-strong p-0.5" role="group">
-            <Tab active={visibility === 'PRIVATE'} onClick={() => setVisibility('PRIVATE')} icon={<Users className="h-4 w-4" />} label={t.create.byLink} />
-            <Tab active={visibility === 'PUBLIC'} onClick={() => setVisibility('PUBLIC')} icon={<Globe className="h-4 w-4" />} label={t.create.open} />
-          </div>
-          <Button type="submit" className="shrink-0 sm:ml-auto" disabled={busy}>
-            <Plus className="h-4 w-4" /> {busy ? t.create.creating : t.create.submit}
-          </Button>
+        <Input name="name" placeholder={t.create.name} aria-label={t.create.name} maxLength={60} className="sm:max-w-sm" />
+        <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={t.access.who}>
+          <Choice active={visibility === 'PRIVATE'} onClick={() => setVisibility('PRIVATE')} icon={<Users className="h-4 w-4" />} label={t.create.byLink} note={t.create.linkNote} />
+          <Choice active={visibility === 'PUBLIC'} onClick={() => setVisibility('PUBLIC')} icon={<Globe className="h-4 w-4" />} label={t.create.open} note={t.create.openNote} />
         </div>
-        <div className="flex flex-col gap-2.5 border-t border-border pt-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <Checkbox checked={withPassword} onChange={(e) => setWithPassword(e.target.checked)} className="gap-2 text-muted">
             {t.create.withPassword}
           </Checkbox>
           {withPassword && (
             <Input name="password" type="password" minLength={4} placeholder={t.create.passwordHint} aria-label={t.create.passwordHint} autoComplete="off" className="sm:max-w-xs" />
           )}
+          <Button type="submit" className="shrink-0 sm:ml-auto" disabled={busy}>
+            <Plus className="h-4 w-4" /> {busy ? t.create.creating : t.create.submit}
+          </Button>
         </div>
-        <p className="text-xs text-subtle">
-          {visibility === 'PUBLIC' ? t.create.openNote : t.create.linkNote}
-          {withPassword && t.create.passwordNote}
-        </p>
+        {withPassword && <p className="text-xs text-subtle">{t.create.passwordNote}</p>}
         {error && (
           <p role="alert" className="text-sm text-danger">
             {error}
@@ -92,6 +98,26 @@ function CreateRoomForm() {
         )}
       </div>
     </form>
+  );
+}
+
+function Choice({ active, onClick, icon, label, note }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; note: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        'grid content-start gap-1 rounded-lg border p-3 text-left transition-[color,background-color,border-color,transform] active:scale-[0.99] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+        active ? 'border-accent bg-elevated' : 'border-border-strong hover:bg-elevated',
+      )}
+    >
+      <span className="flex items-center gap-2 text-sm font-medium">
+        {icon}
+        {label}
+      </span>
+      <span className="text-xs text-pretty text-subtle">{note}</span>
+    </button>
   );
 }
 
@@ -113,8 +139,6 @@ export function Tab({ active, onClick, icon, label, className }: { active: boole
   );
 }
 
-const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short' });
-
 function RoomCard({ room, joined }: { room: RoomSummary; joined?: boolean }) {
   const { t } = useI18n();
   const isPublic = room.visibility === 'PUBLIC';
@@ -132,7 +156,7 @@ function RoomCard({ room, joined }: { room: RoomSummary; joined?: boolean }) {
           </Tooltip>
           <p className="mt-1 truncate text-sm text-subtle">
             {room.owner ? `${room.owner} · ` : ''}
-            {day.format(new Date(room.updatedAt))}
+            {formatDate(room.updatedAt)}
           </p>
         </div>
         <span
@@ -176,8 +200,6 @@ function Stat({ icon, value, label }: { icon: ReactNode; value: number; label: s
   );
 }
 
-const longDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
-
 export function Profile({ screen }: { screen: Extract<Screen, { name: 'profile' }> }) {
   const { t } = useI18n();
   const me = boot.me!;
@@ -190,7 +212,7 @@ export function Profile({ screen }: { screen: Extract<Screen, { name: 'profile' 
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{me.name}</h1>
           <p className="truncate text-sm text-muted">{me.email}</p>
-          {stats.since && <p className="mt-0.5 text-sm text-subtle">{t.profile.since(longDate.format(new Date(stats.since)))}</p>}
+          {stats.since && <p className="mt-0.5 text-sm text-subtle">{t.profile.since(formatDate(stats.since))}</p>}
         </div>
       </header>
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">

@@ -7,8 +7,8 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { confirm } from '../ui/dialog';
 import { Tooltip } from '../ui/tooltip';
+import { formatDateTime } from '../ui/format';
 
-const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const clock = (s: number) => {
   const t = Math.max(0, Math.floor(s));
   const h = Math.floor(t / 3600);
@@ -125,7 +125,7 @@ export function Admin({ screen }: { screen: Extract<Screen, { name: 'admin' }> }
                     <td className="px-5 py-3 text-muted">{r.owner}</td>
                     <td className="px-5 py-3 tabular-nums text-muted">{r.members}</td>
                     <td className="px-5 py-3 tabular-nums text-muted">{r.messages}</td>
-                    <td className="whitespace-nowrap px-5 py-3 text-muted">{when.format(new Date(r.createdAt))}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-muted">{formatDateTime(r.createdAt)}</td>
                     <td className="px-5 py-3">
                       <Tooltip text={t.admin.delete}>
                         <Button size="icon" variant="ghost" aria-label={t.admin.delete} disabled={busy === r.id} onClick={() => void remove(r.id, r.name)}>

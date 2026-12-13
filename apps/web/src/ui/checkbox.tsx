@@ -18,7 +18,7 @@ export function Checkbox({ className, children, indeterminate = false, ...props 
             if (el) el.indeterminate = indeterminate;
           }}
           className={cn(
-            'peer size-5 cursor-[inherit] appearance-none rounded-[0.375rem] border border-border-control bg-bg transition-colors duration-150',
+            'peer size-5 cursor-[inherit] appearance-none rounded-[0.375rem] border border-border-control bg-panel transition-colors duration-150',
             'checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg aria-invalid:border-danger',
           )}

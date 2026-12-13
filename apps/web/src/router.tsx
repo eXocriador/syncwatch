@@ -1,6 +1,6 @@
 import { RequestError } from './ui/util';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react';
-import { api } from './api';
+import { api, type RoomSummary } from './api';
 import { boot } from './boot';
 import * as screens from './screens';
 type Chunk = { preload(): Promise<unknown> };
@@ -10,7 +10,7 @@ type Chunk = { preload(): Promise<unknown> };
 // quietly. A wait past ~150 ms shows a thin line at the top, never a skeleton.
 
 export type Screen =
-  | { name: 'dashboard'; url: string; data: Awaited<ReturnType<typeof api.rooms>> }
+  | { name: 'dashboard'; url: string; data: Awaited<ReturnType<typeof api.rooms>> & { mine: RoomSummary[] } }
   | { name: 'profile'; url: string; data: Awaited<ReturnType<typeof api.profile>> }
   | { name: 'room'; url: string; id: string; invite: string | undefined; data: Awaited<ReturnType<typeof api.room>> }
   | { name: 'join'; url: string; token: string; data: Extract<Awaited<ReturnType<typeof api.join>>, { room: unknown }> }
@@ -85,7 +85,8 @@ async function load(url: string): Promise<Resolved> {
   if (!me) return toLogin(url);
   if (path === '/') {
     start('dashboard');
-    return { name: 'dashboard', url, data: await api.rooms() };
+    const [rooms, profile] = await Promise.all([api.rooms(), api.profile()]);
+    return { name: 'dashboard', url, data: { ...rooms, mine: profile.rooms } };
   }
   if (path === '/profile') {
     start('profile');

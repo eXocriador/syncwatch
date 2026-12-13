@@ -9,12 +9,11 @@ import { Input } from '../ui/Input';
 import { Checkbox } from '../ui/checkbox';
 import { Select } from '../ui/select';
 import { Tooltip } from '../ui/tooltip';
+import { formatDateTime } from '../ui/format';
 
 type Invite = InviteInfo | null;
 
 const TTL_OPTIONS = ['1d', '7d', '30d'];
-
-const untilFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function RoomAccess({
   roomId,
@@ -41,8 +40,7 @@ export function RoomAccess({
   const [pending, startTransition] = useTransition();
 
   const copyInvite = async () => {
-    if (!invite) return;
-    await navigator.clipboard.writeText(`${window.location.origin}/join/${invite.token}`);
+    await navigator.clipboard.writeText(`${window.location.origin}${invite ? `/join/${invite.token}` : `/rooms/${roomId}`}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -85,8 +83,8 @@ export function RoomAccess({
 
   return (
     <div className="flex items-center gap-2">
-      {invite && (
-        <Tooltip text={t.access.inviteTitle}>
+      {(invite || initialVisibility === 'PUBLIC') && (
+        <Tooltip text={invite ? t.access.inviteTitle : t.create.openNote}>
           <Button
             onClick={copyInvite}
             variant="secondary"
@@ -127,7 +125,7 @@ export function RoomAccess({
               <div className="space-y-2 border-t border-border pt-3">
                 <p className="flex items-center gap-1.5 text-sm text-muted">
                   <LinkIcon className="h-3.5 w-3.5" />
-                  {invite ? t.access.linkUntil(untilFormat.format(new Date(invite.expiresAt))) : t.access.noLink}
+                  {invite ? t.access.linkUntil(formatDateTime(invite.expiresAt)) : t.access.noLink}
                 </p>
                 <div className="flex gap-2">
                   <Select

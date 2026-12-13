@@ -13,6 +13,7 @@ import { isEmbedSource } from './embed';
 import { PresencePill, VoiceAudio, VoiceBar } from './Voice';
 import { useVoice } from './useVoice';
 import { Tooltip } from '../ui/tooltip';
+import { formatDate } from '../ui/format';
 
 interface RoomProps {
   room: RoomInfo;
@@ -63,7 +64,8 @@ export function RoomView({ room, currentUser }: RoomProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [uploading, setUploading] = useState(false);
-  const [connected, setConnected] = useState(false);
+  // null until the first connection: nothing has been lost yet, so nothing is "reconnecting".
+  const [connected, setConnected] = useState<boolean | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const closeLibrary = useCallback(() => setLibraryOpen(false), []);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -201,7 +203,7 @@ export function RoomView({ room, currentUser }: RoomProps) {
             <h1 className="truncate text-2xl font-semibold tracking-tight">{room.name}</h1>
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
               <span className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-live' : 'bg-subtle')} />
-              {connected ? t.room.connected : t.room.reconnecting}
+              {connected === null ? t.room.connecting : connected ? t.room.connected : t.room.reconnecting}
             </p>
           </div>
           {!currentUser.guest && (
@@ -291,13 +293,12 @@ export function RoomView({ room, currentUser }: RoomProps) {
       </section>
 
       {/* ─── Sidebar ─── */}
-      <aside className="flex h-[28rem] flex-col gap-4 animate-rise lg:h-[calc(100vh-7rem)]">
+      <aside className="flex h-[28rem] flex-col gap-4 animate-rise lg:h-[calc(100dvh-8rem)]">
         <div className="rounded-xl border border-border bg-panel p-4">
           <div className="mb-3 flex items-center gap-2 label">
-            <Users className="h-3.5 w-3.5" /> {t.room.watching(users.length)}
+            <Users className="h-3.5 w-3.5" /> {users.length ? t.room.watching(users.length) : t.room.watchingUnknown}
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {users.length === 0 && <span className="text-sm text-subtle">{t.room.justYou}</span>}
             {users.map((u) => (
               <PresencePill key={u.id} person={u} me={u.id === currentUser.id} voice={voice} />
             ))}
@@ -480,7 +481,7 @@ function formatDuration(sec: number | null, t: ReturnType<typeof useI18n>['t']):
 
 function formatDelivered(iso: string | null): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return formatDate(iso);
 }
 
 function LibraryModal({ open, onPick, onClose }: { open: boolean; onPick: (entry: LibraryEntry) => void; onClose: () => void }) {

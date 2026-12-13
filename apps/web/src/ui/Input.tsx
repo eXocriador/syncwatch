@@ -7,10 +7,10 @@ export type ControlSize = 'sm' | 'md';
 export function inputClass(size: ControlSize = 'md') {
   return cn(
     'w-full rounded-lg px-3.5 text-sm text-fg',
-    'bg-bg border border-border-strong',
+    'bg-panel border border-border-control',
     'transition-colors duration-150 placeholder:text-subtle',
-    'hover:border-subtle/50',
-    'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25',
+    'hover:border-subtle',
+    'focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
     size === 'sm' ? 'h-9' : 'h-10',
   );
 }
