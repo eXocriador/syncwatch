@@ -20,7 +20,7 @@ set -euo pipefail
 IMAGE="${1:?image, e.g. syncwatch}"
 ENV_FILE="${2:?env file with DATABASE_URL (a database copy)}"
 # Image version = @playwright/test in e2e/package.json, else the browsers do not match the library.
-PLAYWRIGHT="mcr.microsoft.com/playwright:v1.64.0-noble"
+PLAYWRIGHT="mcr.microsoft.com/playwright:v1.65.2-noble"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TAG="syncwatch-e2e-$$"
 # The docker network where the host of DATABASE_URL resolves.
