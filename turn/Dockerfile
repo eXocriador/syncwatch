@@ -1,7 +1,7 @@
 # syncwatch-turn: coturn for room voice (compose profile `voice`). Runs as nobody; host network, so
 # turnserver.conf binds the public address only.
 # 4.19.0: 4.18.0-trixie carried 118 fixable HIGH/CRITICAL Debian packages (libevent, libpq, perl), 4.19.0 none.
-FROM coturn/coturn:4.19.0-trixie@sha256:0a3c026baaab092c79c9005823a72747bd09bf211071d537bb0865d95eae4638
+FROM coturn/coturn:4.19.2-trixie@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f
 # The binary carries cap_net_bind_service as a file capability; exec under cap_drop ALL and
 # no-new-privileges refuses it. 3478 needs no privilege, so a plain copy without xattrs.
 USER root
