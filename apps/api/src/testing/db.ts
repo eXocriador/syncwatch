@@ -3,10 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 
-// Postgres tests run on a throwaway server (TEST_DATABASE_URL, e.g. a postgres:17-alpine container); the image gate
-// has none, so they skip there with a line saying why. Each file gets a fresh database with every migration applied.
+// Postgres tests run on a throwaway server (TEST_DATABASE_URL: `deploy.sh test` starts one, DB_TESTS in deploy.conf);
+// the image build has none, so they skip there with a line saying why. Where CI is set (the gate's DB run, GitHub
+// Actions) a missing URL is an error, not a skip. Each file gets a fresh database with every migration applied.
 
 export const testDatabaseUrl = process.env.TEST_DATABASE_URL ?? null;
+if (!testDatabaseUrl && process.env.CI) throw new Error('TEST_DATABASE_URL is not set, and CI is: the Postgres tests would skip silently');
 if (!testDatabaseUrl) process.stdout.write('Postgres tests skipped: TEST_DATABASE_URL is not set\n');
 
 const migrations = join(import.meta.dirname, '../../db/migrations');
