@@ -5,6 +5,7 @@ import { cn } from '../ui/util';
 import { VOICE_CAP } from '@syncwatch/shared';
 import { useI18n } from '../strings';
 import type { useVoice } from './useVoice';
+import { Tooltip } from '../ui/tooltip';
 
 type Voice = ReturnType<typeof useVoice>;
 
@@ -66,28 +67,33 @@ export function PresencePill({ person, me, voice }: { person: Person; me: boolea
         ) : (
           <Mic className={cn('h-3.5 w-3.5', speaking ? 'text-live' : 'text-subtle')} aria-label={t.voice.inVoice} />
         ))}
-      <span className="max-w-[9rem] truncate" title={unreachable ? t.voice.noAudioTitle : person.name}>
-        {person.name}
-      </span>
-      {person.guest && (
-        <span className="text-subtle" title={t.room.guestTitle}>
-          {t.room.guest}
+      <Tooltip text={unreachable ? t.voice.noAudioTitle : person.name}>
+        <span className="max-w-[9rem] truncate">
+          {person.name}
         </span>
+      </Tooltip>
+      {person.guest && (
+        <Tooltip text={t.room.guestTitle}>
+          <span className="text-subtle">
+            {t.room.guest}
+          </span>
+        </Tooltip>
       )}
       {canSilence && (
-        <button
-          type="button"
-          onClick={() => voice.toggleMuteFor(person.id)}
-          aria-pressed={silencedForMe}
-          aria-label={silencedForMe ? t.voice.unmuteFor(person.name) : t.voice.muteFor(person.name)}
-          title={silencedForMe ? t.voice.unmuteFor(person.name) : t.voice.muteFor(person.name)}
-          className={cn(
-            'relative flex h-6 w-6 items-center justify-center rounded-full transition-colors after:absolute after:-inset-2 hover:bg-border-strong hover:text-fg',
-            silencedForMe ? 'text-danger' : 'text-subtle',
-          )}
-        >
-          {silencedForMe ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-        </button>
+        <Tooltip text={silencedForMe ? t.voice.unmuteFor(person.name) : t.voice.muteFor(person.name)}>
+          <button
+            type="button"
+            onClick={() => voice.toggleMuteFor(person.id)}
+            aria-pressed={silencedForMe}
+            aria-label={silencedForMe ? t.voice.unmuteFor(person.name) : t.voice.muteFor(person.name)}
+            className={cn(
+              'relative flex h-6 w-6 items-center justify-center rounded-full transition-colors after:absolute after:-inset-2 hover:bg-border-strong hover:text-fg',
+              silencedForMe ? 'text-danger' : 'text-subtle',
+            )}
+          >
+            {silencedForMe ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+          </button>
+        </Tooltip>
       )}
     </span>
   );
@@ -115,9 +121,11 @@ export function VoiceBar({ voice }: { voice: Voice }) {
             {voice.muted ? t.voice.unmute : t.voice.mute}
           </Button>
         )}
-        <Button onClick={voice.leave} variant="outline" className="shrink-0" aria-label={t.voice.leave} title={t.voice.leave}>
-          <PhoneOff className="h-4 w-4" />
-        </Button>
+        <Tooltip text={t.voice.leave}>
+          <Button onClick={voice.leave} variant="outline" className="shrink-0" aria-label={t.voice.leave}>
+            <PhoneOff className="h-4 w-4" />
+          </Button>
+        </Tooltip>
       </div>
     );
   }

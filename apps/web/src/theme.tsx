@@ -1,5 +1,6 @@
 import { Button } from './ui/Button';
 import { useState } from 'react';
+import { Tooltip } from './ui/tooltip';
 
 type Theme = 'system' | 'light' | 'dark';
 const KEY = 'syncwatch-theme';
@@ -35,12 +36,14 @@ export function ThemeToggle() {
     }
   };
   return (
-    <Button variant="ghost" size="icon" aria-label={LABEL[theme]} title={LABEL[theme]} onClick={next}>
-      <svg viewBox="0 0 20 20" className="size-5" aria-hidden>
-        <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        {theme !== 'light' && <path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" />}
-        {theme === 'system' && <path d="M10 3.5a6.5 6.5 0 0 0 0 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="1.5 2" />}
-      </svg>
-    </Button>
+    <Tooltip text={LABEL[theme]}>
+      <Button variant="ghost" size="icon" aria-label={LABEL[theme]} onClick={next}>
+        <svg viewBox="0 0 20 20" className="size-5" aria-hidden>
+          <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          {theme !== 'light' && <path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" />}
+          {theme === 'system' && <path d="M10 3.5a6.5 6.5 0 0 0 0 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="1.5 2" />}
+        </svg>
+      </Button>
+    </Tooltip>
   );
 }

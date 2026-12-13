@@ -9,6 +9,7 @@ import { hasHelp, toggleSupport } from './support';
 import { ThemeToggle } from './theme';
 import { Button } from './ui/Button';
 import { SkipLink } from './ui/skip-link';
+import { Tooltip } from './ui/tooltip';
 
 function Brand({ href }: { href?: string }) {
   const { t } = useI18n();
@@ -31,9 +32,11 @@ function HelpButton() {
   const { t } = useI18n();
   if (!hasHelp()) return null;
   return (
-    <Button variant="ghost" size="icon" title={t.nav.help} aria-label={t.nav.help} onClick={toggleSupport}>
-      <LifeBuoy className="h-4.5 w-4.5" />
-    </Button>
+    <Tooltip text={t.nav.help}>
+      <Button variant="ghost" size="icon" aria-label={t.nav.help} onClick={toggleSupport}>
+        <LifeBuoy className="h-4.5 w-4.5" />
+      </Button>
+    </Tooltip>
   );
 }
 
@@ -63,20 +66,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen">
       <SkipLink />
       <Bar brand={<Brand href="/" />}>
-        <Link href="/profile" title={t.nav.profile} className="flex items-center gap-2.5 rounded-full pl-2 transition-colors hover:bg-elevated">
-          <span className="hidden max-w-[180px] truncate text-sm text-muted sm:block">{me.name}</span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-elevated text-sm font-medium text-fg">{initial}</span>
-        </Link>
-        {me.admin && (
-          <Link href="/admin" title={t.nav.admin} aria-label={t.nav.admin} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-fg">
-            <ShieldCheck className="h-4.5 w-4.5" />
+        <Tooltip text={t.nav.profile}>
+          <Link href="/profile" className="flex items-center gap-2.5 rounded-full pl-2 transition-colors hover:bg-elevated">
+            <span className="hidden max-w-[180px] truncate text-sm text-muted sm:block">{me.name}</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-elevated text-sm font-medium text-fg">{initial}</span>
           </Link>
+        </Tooltip>
+        {me.admin && (
+          <Tooltip text={t.nav.admin}>
+            <Link href="/admin" aria-label={t.nav.admin} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated hover:text-fg">
+              <ShieldCheck className="h-4.5 w-4.5" />
+            </Link>
+          </Tooltip>
         )}
         <HelpButton />
         <ThemeToggle />
-        <Button variant="ghost" size="icon" title={t.nav.signOut} aria-label={t.nav.signOut} onClick={() => void signOut()}>
-          <LogOut className="h-4.5 w-4.5" />
-        </Button>
+        <Tooltip text={t.nav.signOut}>
+          <Button variant="ghost" size="icon" aria-label={t.nav.signOut} onClick={() => void signOut()}>
+            <LogOut className="h-4.5 w-4.5" />
+          </Button>
+        </Tooltip>
       </Bar>
       <main id="main" className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
         {children}
@@ -97,14 +106,18 @@ export function GuestShell({ children, guestName, signInNext }: { children: Reac
       <Bar brand={<Brand />}>
         {guestName ? (
           <>
-            <span className="truncate text-sm text-muted" title={t.room.guestTitle}>
-              {guestName} {t.room.guest}
-            </span>
+            <Tooltip text={t.room.guestTitle}>
+              <span className="truncate text-sm text-muted">
+                {guestName} {t.room.guest}
+              </span>
+            </Tooltip>
             <HelpButton />
         <ThemeToggle />
-            <Button variant="ghost" size="icon" title={t.join.leave} aria-label={t.join.leave} onClick={() => void leave()}>
-              <LogOut className="h-4.5 w-4.5" />
-            </Button>
+            <Tooltip text={t.join.leave}>
+              <Button variant="ghost" size="icon" aria-label={t.join.leave} onClick={() => void leave()}>
+                <LogOut className="h-4.5 w-4.5" />
+              </Button>
+            </Tooltip>
           </>
         ) : (
           <>

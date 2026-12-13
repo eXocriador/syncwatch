@@ -6,6 +6,7 @@ import { useI18n } from '../strings';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { confirm } from '../ui/dialog';
+import { Tooltip } from '../ui/tooltip';
 
 const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const clock = (s: number) => {
@@ -71,9 +72,11 @@ export function Admin({ screen }: { screen: Extract<Screen, { name: 'admin' }> }
                     {r.playing ? t.admin.playing : t.admin.paused} · {clock(r.position)}
                   </span>
                 </div>
-                <div className="truncate text-sm text-muted" title={r.videoUrl ?? undefined}>
-                  {r.videoUrl ?? t.admin.noVideo}
-                </div>
+                <Tooltip text={r.videoUrl ?? undefined}>
+                  <div className="truncate text-sm text-muted">
+                    {r.videoUrl ?? t.admin.noVideo}
+                  </div>
+                </Tooltip>
                 <div className="text-sm text-subtle">{r.users.map((u) => u.name).join(', ') || t.admin.nobodyConnected}</div>
               </Card>
             ))}
@@ -105,9 +108,11 @@ export function Admin({ screen }: { screen: Extract<Screen, { name: 'admin' }> }
                   <tr key={r.id} className="border-b border-border/60 last:border-0">
                     <td className="max-w-[260px] px-5 py-3">
                       <div className="flex items-center gap-1.5 truncate font-medium">
-                        <span className="truncate" title={r.name}>
-                          {r.name}
-                        </span>
+                        <Tooltip text={r.name}>
+                          <span className="truncate">
+                            {r.name}
+                          </span>
+                        </Tooltip>
                         {r.visibility === 'PUBLIC' ? (
                           <Globe className="h-3.5 w-3.5 shrink-0 text-subtle" aria-label={t.admin.openRoom} />
                         ) : (
@@ -122,9 +127,11 @@ export function Admin({ screen }: { screen: Extract<Screen, { name: 'admin' }> }
                     <td className="px-5 py-3 tabular-nums text-muted">{r.messages}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-muted">{when.format(new Date(r.createdAt))}</td>
                     <td className="px-5 py-3">
-                      <Button size="icon" variant="ghost" title={t.admin.delete} aria-label={t.admin.delete} disabled={busy === r.id} onClick={() => void remove(r.id, r.name)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <Tooltip text={t.admin.delete}>
+                        <Button size="icon" variant="ghost" aria-label={t.admin.delete} disabled={busy === r.id} onClick={() => void remove(r.id, r.name)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </Tooltip>
                     </td>
                   </tr>
                 ))}

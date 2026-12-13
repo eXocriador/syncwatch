@@ -12,6 +12,7 @@ import { ReactionBar, ReactionLane, ReactionLayer } from './Reactions';
 import { isEmbedSource } from './embed';
 import { PresencePill, VoiceAudio, VoiceBar } from './Voice';
 import { useVoice } from './useVoice';
+import { Tooltip } from '../ui/tooltip';
 
 interface RoomProps {
   room: RoomInfo;
@@ -370,9 +371,11 @@ export function RoomView({ room, currentUser }: RoomProps) {
               aria-label={t.room.message}
               maxLength={500}
             />
-            <Button type="submit" size="icon" className="shrink-0" disabled={!chatInput.trim()} aria-label={t.room.send} title={t.room.send}>
-              <Send className="h-4 w-4" />
-            </Button>
+            <Tooltip text={t.room.send}>
+              <Button type="submit" size="icon" className="shrink-0" disabled={!chatInput.trim()} aria-label={t.room.send}>
+                <Send className="h-4 w-4" />
+              </Button>
+            </Tooltip>
           </form>
         </div>
       </aside>
@@ -385,9 +388,11 @@ export function RoomView({ room, currentUser }: RoomProps) {
 /** Next to a name: no account behind it, so the name proves nothing. */
 function GuestMark({ title, label }: { title: string; label: string }) {
   return (
-    <span className="ml-1 text-subtle" title={title}>
-      {label}
-    </span>
+    <Tooltip text={title}>
+      <span className="ml-1 text-subtle">
+        {label}
+      </span>
+    </Tooltip>
   );
 }
 
@@ -554,9 +559,11 @@ function LibraryList({ onPick }: { onPick: (entry: LibraryEntry) => void }) {
                   <span className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium" title={e.title}>
-                    {e.title}
-                  </p>
+                  <Tooltip text={e.title}>
+                    <p className="truncate text-sm font-medium">
+                      {e.title}
+                    </p>
+                  </Tooltip>
                   {meta.length > 0 && <p className="text-xs tabular-nums text-subtle">{meta.join(', ')}</p>}
                 </div>
                 <Button onClick={() => onPick(e)} variant="secondary" className="shrink-0">

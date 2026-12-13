@@ -86,6 +86,11 @@
   --color-scrim: var(--surface-scrim);
   --color-bg: var(--surface-page);
   --color-panel: var(--surface-raised);
+  /* The kit names the shared parts use (ui/tooltip.tsx). */
+  --color-raised: var(--surface-raised);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text-primary);
+  --radius-control: var(--radius-lg);
   --color-elevated: var(--surface-lift);
   --color-border: var(--line);
   --color-border-strong: var(--line-strong);

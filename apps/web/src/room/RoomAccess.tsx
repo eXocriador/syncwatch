@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Checkbox } from '../ui/checkbox';
 import { Select } from '../ui/select';
+import { Tooltip } from '../ui/tooltip';
 
 type Invite = InviteInfo | null;
 
@@ -85,30 +86,32 @@ export function RoomAccess({
   return (
     <div className="flex items-center gap-2">
       {invite && (
-        <Button
-          onClick={copyInvite}
-          variant="secondary"
-          size="sm"
-          className="shrink-0"
-          title={t.access.inviteTitle}
-        >
-          {copied ? <Check className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
-          {copied ? t.access.copied : t.access.invite}
-        </Button>
+        <Tooltip text={t.access.inviteTitle}>
+          <Button
+            onClick={copyInvite}
+            variant="secondary"
+            size="sm"
+            className="shrink-0"
+          >
+            {copied ? <Check className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
+            {copied ? t.access.copied : t.access.invite}
+          </Button>
+        </Tooltip>
       )}
 
       {isOwner && (
         <div className="relative" ref={panel}>
-          <Button
-            onClick={() => setOpen((v) => !v)}
-            variant="ghost"
-            size="icon"
-            title={t.access.settings}
-            aria-label={t.access.settings}
-            aria-expanded={open}
-          >
-            <Settings2 className="h-4.5 w-4.5" />
-          </Button>
+          <Tooltip text={t.access.settings}>
+            <Button
+              onClick={() => setOpen((v) => !v)}
+              variant="ghost"
+              size="icon"
+              aria-label={t.access.settings}
+              aria-expanded={open}
+            >
+              <Settings2 className="h-4.5 w-4.5" />
+            </Button>
+          </Tooltip>
 
           {open && (
             <form
@@ -135,29 +138,31 @@ export function RoomAccess({
                     options={TTL_OPTIONS.map((o) => ({ value: o, label: t.access.ttl[o] ?? o }))}
                     className="flex-1 [&>select]:bg-elevated"
                   />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={issueLink}
-                    disabled={pending}
-                    title={t.access.newLinkTitle}
-                  >
-                    {t.access.newLink}
-                  </Button>
+                  <Tooltip text={t.access.newLinkTitle}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={issueLink}
+                      disabled={pending}
+                    >
+                      {t.access.newLink}
+                    </Button>
+                  </Tooltip>
                 </div>
                 {invite && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={turnOffLink}
-                    disabled={pending}
-                    className="w-full text-danger"
-                    title={t.access.turnOffTitle}
-                  >
-                    {t.access.turnOff}
-                  </Button>
+                  <Tooltip text={t.access.turnOffTitle}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={turnOffLink}
+                      disabled={pending}
+                      className="w-full text-danger"
+                    >
+                      {t.access.turnOff}
+                    </Button>
+                  </Tooltip>
                 )}
               </div>
 

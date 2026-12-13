@@ -8,6 +8,7 @@ import { useI18n } from '../strings';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/checkbox';
 import { Input } from '../ui/Input';
+import { Tooltip } from '../ui/tooltip';
 
 export function Dashboard({ screen }: { screen: Extract<Screen, { name: 'dashboard' }> }) {
   const { t } = useI18n();
@@ -124,9 +125,11 @@ function RoomCard({ room, joined }: { room: RoomSummary; joined?: boolean }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-lg font-medium" title={room.name}>
-            {room.name}
-          </h3>
+          <Tooltip text={room.name}>
+            <h3 className="truncate text-lg font-medium">
+              {room.name}
+            </h3>
+          </Tooltip>
           <p className="mt-1 truncate text-sm text-subtle">
             {room.owner ? `${room.owner} · ` : ''}
             {day.format(new Date(room.updatedAt))}

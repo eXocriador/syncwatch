@@ -9,6 +9,7 @@ import { GuestShell } from '../shells';
 import { useI18n } from '../strings';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Tooltip } from '../ui/tooltip';
 
 function tooMany(err: unknown): number | null {
   return err instanceof RequestError && err.status === 429 ? 60 : null;
@@ -114,14 +115,16 @@ export function JoinPage({ screen }: { screen: Extract<Screen, { name: 'join' }>
           {room.watchingCount > 0 && (
             <div className="absolute bottom-3 left-3 flex items-center">
               {room.watching.map((u, i) => (
-                <span
-                  key={u.id}
-                  title={u.name}
-                  style={{ marginLeft: i ? -8 : 0 }}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-white/15 text-xs font-medium text-white backdrop-blur"
-                >
-                  {u.name.trim()[0]?.toUpperCase() ?? '·'}
-                </span>
+                <Tooltip key={u.id} text={u.name}>
+                  <span
+                    role="img"
+                    aria-label={u.name}
+                    style={{ marginLeft: i ? -8 : 0 }}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-white/15 text-xs font-medium text-white backdrop-blur"
+                  >
+                    {u.name.trim()[0]?.toUpperCase() ?? '·'}
+                  </span>
+                </Tooltip>
               ))}
               <span className="ml-2 text-xs tabular-nums text-white/80">{t.join.watching(room.watchingCount)}</span>
             </div>
