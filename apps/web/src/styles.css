@@ -115,8 +115,14 @@
 }
 
 * {
-  border-color: var(--line);
   min-width: 0;
+}
+
+/* The default border is a base-layer rule: unlayered it beats every `border-*` colour utility. */
+@layer base {
+  * {
+    border-color: var(--line);
+  }
 }
 
 html {
