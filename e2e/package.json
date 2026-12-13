@@ -7,7 +7,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.0",
+    "@playwright/test": "1.65.2",
     "@types/node": "^24",
     "typescript": "7.0.2"
   }
