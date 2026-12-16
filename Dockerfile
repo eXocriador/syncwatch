@@ -3,10 +3,10 @@
 # landing. dbmate rides in the image, so schema and code are one commit. Plain public registry, no build secrets:
 # `docker build .` works on a clean machine. Every image is pinned by its multi-arch digest; Dependabot moves the pins.
 
-FROM amacneil/dbmate:2.38.2@sha256:fb4fe7cabfe98cf864d63ce083867f3c303a8c1a022fcd69081439425706e909 AS dbmate
+FROM amacneil/dbmate:2.39.0@sha256:cf738768465232029c7f74bf0512f8e7d3a50e074ee59dcdc36843b5916b46a4 AS dbmate
 
 # ── pnpm store from the lock ────────────────────────────────────────────────
-FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS base
+FROM node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS base
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
@@ -52,7 +52,7 @@ RUN rm -rf node_modules \
  && pnpm install --offline --frozen-lockfile --prod --filter @syncwatch/api
 
 # ── runtime ─────────────────────────────────────────────────────────────────
-FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime
+FROM node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS runtime
 # OS fixes published after the pinned digest; the next digest bump carries them anyway.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production
